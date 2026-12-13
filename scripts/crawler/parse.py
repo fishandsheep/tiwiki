@@ -337,9 +337,12 @@ def parse_participants(wikitext: str, seed_teams: dict[str, SeedTeam]) -> tuple[
                 player_avatar = extract_image_param(person)
                 player_link = get_param(person, "link")
                 player_id = upsert_player(players, handle, player_country, player_avatar, page_title=player_link or handle)
-                if role == "coach":
+                role_lower = role.lower()
+                if role_lower == "coach":
                     role_label = "教练"
-                elif role == "assistant coach":
+                elif role_lower == "head coach":
+                    role_label = "主教练"
+                elif role_lower == "assistant coach":
                     role_label = "助理教练"
                 elif role.isdigit():
                     role_label = f"{role} 号位"
@@ -498,12 +501,14 @@ def parse_placements_from_html(html: str, teams: dict[str, dict[str, Any]], part
     modern_rows = table.select("tr.table2__row--body")
     if modern_rows:
         current_rank = 0
+        current_prize_usd = 0
         for row in modern_rows:
             place = row.select_one(".prizepooltable-place")
             place_text = place.get_text(" ", strip=True) if place else ""
             rank_match = re.search(r"\d+", place_text)
             if rank_match:
                 current_rank = int(rank_match.group())
+                current_prize_usd = 0
             if not current_rank:
                 continue
             team_names = [
@@ -512,9 +517,10 @@ def parse_placements_from_html(html: str, teams: dict[str, dict[str, Any]], part
                 if anchor.get("title")
             ]
             prize_cell = row.select_one("td[data-align='right']")
-            prize_usd = parse_number(prize_cell.get_text(" ", strip=True)) if prize_cell else 0
+            if prize_cell:
+                current_prize_usd = parse_number(prize_cell.get_text(" ", strip=True))
             for team_name in team_names:
-                add_placement(team_name, current_rank, prize_usd)
+                add_placement(team_name, current_rank, current_prize_usd)
         return placements
 
     for row in table.select(".csstable-widget-row"):

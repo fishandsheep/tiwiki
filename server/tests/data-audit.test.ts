@@ -215,3 +215,24 @@ test('data audit rejects completed participants without final placements', () =>
     rmSync(fixture.mediaRoot, { recursive: true, force: true })
   }
 })
+
+test('data audit rejects tied placements missing prize money', () => {
+  const fixture = createFixture()
+  try {
+    fixture.db.prepare('INSERT INTO teams VALUES (?, ?)').run('tied-a', '')
+    fixture.db.prepare('INSERT INTO teams VALUES (?, ?)').run('tied-b', '')
+    fixture.db.prepare('INSERT INTO participants VALUES (?, ?, ?)').run(3, 'ti-test', 'tied-a')
+    fixture.db.prepare('INSERT INTO participants VALUES (?, ?, ?)').run(4, 'ti-test', 'tied-b')
+    fixture.db.prepare('INSERT INTO placements VALUES (?, ?, ?, ?, ?)').run(3, 'ti-test', 'tied-a', 5, 100000)
+    fixture.db.prepare('INSERT INTO placements VALUES (?, ?, ?, ?, ?)').run(4, 'ti-test', 'tied-b', 5, 0)
+    const report = auditDatabase(fixture.db, {
+      mediaRoot: fixture.mediaRoot,
+      now: new Date('2099-08-02T00:00:00Z'),
+    })
+    assert.equal(report.ok, false)
+    assert.ok(report.errors.some((error) => error.includes('rank 5 has tied placements missing prize money')))
+  } finally {
+    fixture.db.close()
+    rmSync(fixture.mediaRoot, { recursive: true, force: true })
+  }
+})

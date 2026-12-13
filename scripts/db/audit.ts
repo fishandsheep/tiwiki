@@ -168,6 +168,19 @@ export function auditDatabase(sqlite: Database.Database, options: DataAuditOptio
     errors.push(`participant team ${row.team_id} has no final placement in ${row.tournament_id}`)
   }
 
+  const mismatchedTiedPrizes = sqlite.prepare(`
+    select placements.tournament_id as tournament_id, placements.rank as rank
+    from placements
+    inner join tournaments on tournaments.id = placements.tournament_id
+    where tournaments.status = 'completed'
+    group by placements.tournament_id, placements.rank
+    having max(coalesce(placements.prize_usd, 0)) > 0
+       and min(coalesce(placements.prize_usd, 0)) = 0
+  `).all() as Array<{ tournament_id: string; rank: number }>
+  for (const row of mismatchedTiedPrizes) {
+    errors.push(`completed tournament ${row.tournament_id} rank ${row.rank} has tied placements missing prize money`)
+  }
+
   for (const media of [
     localMediaErrors(sqlite, 'teams', 'logo', options.mediaRoot),
     localMediaErrors(sqlite, 'players', 'avatar', options.mediaRoot),

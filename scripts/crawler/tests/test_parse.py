@@ -133,6 +133,50 @@ class ParseTests(unittest.TestCase):
             ("psglgd", 2, 500000),
         ])
 
+    def test_rowspanned_tied_placements_inherit_slot_prize(self) -> None:
+        html = """
+        <table class="prizepooltable prizepooltable-placement">
+          <tr class="prizepooltable-header"><th>Place</th><th>Participant</th><th>USD</th></tr>
+          <tr class="table2__row--body">
+            <td rowspan="2" class="prizepooltable-place"><span>5th-6th</span></td>
+            <td rowspan="2" data-align="right">$1,400,600</td>
+            <td class="prizepooltable-col-team"><span class="block-team"><span class="name"><a title="Virtus.pro">Virtus.pro</a></span></span></td>
+          </tr>
+          <tr class="table2__row--body">
+            <td class="prizepooltable-col-team"><span class="block-team"><span class="name"><a title="Vici Gaming">Vici Gaming</a></span></span></td>
+          </tr>
+          <tr class="table2__row--body">
+            <td rowspan="2" class="prizepooltable-place"><span>9th-12th</span></td>
+            <td rowspan="2" data-align="right">-</td>
+            <td class="prizepooltable-col-team"><span class="block-team"><span class="name"><a title="Mineski">Mineski</a></span></span></td>
+          </tr>
+          <tr class="table2__row--body">
+            <td class="prizepooltable-col-team"><span class="block-team"><span class="name"><a title="TYLOO">TYLOO</a></span></span></td>
+          </tr>
+        </table>
+        """
+        teams = {
+            "vp": {"name": "Virtus.pro", "name_zh": "Virtus.pro", "region": "独联体"},
+            "vici-gaming": {"name": "Vici Gaming", "name_zh": "Vici Gaming", "region": "中国"},
+            "mineski": {"name": "Mineski", "name_zh": "Mineski", "region": "东南亚"},
+            "tyloo": {"name": "TYLOO", "name_zh": "TYLOO", "region": "中国"},
+        }
+        participants = [
+            {"team_id": "vp", "region": "独联体"},
+            {"team_id": "vici-gaming", "region": "中国"},
+            {"team_id": "mineski", "region": "东南亚"},
+            {"team_id": "tyloo", "region": "中国"},
+        ]
+
+        placements = parse_placements_from_html(html, teams, participants, self.seed_teams)
+
+        self.assertEqual([(row["team_id"], row["rank"], row["prize_usd"]) for row in placements], [
+            ("vp", 5, 1400600),
+            ("vici-gaming", 5, 1400600),
+            ("mineski", 9, 0),
+            ("tyloo", 9, 0),
+        ])
+
     def test_persisted_aliases_normalize_historical_team_ids(self) -> None:
         aliases = {
             "made-in-thailand": "mith-trust",
