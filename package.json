@@ -7,8 +7,12 @@
   },
   "overrides": {
     "replace-in-file": {
-      "brace-expansion": "1.1.18"
-    }
+      "brace-expansion": "^1.1.22"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.13"
+    },
+    "tar": "^8.1.8"
   },
   "scripts": {
     "build": "npm run generate",
@@ -19,7 +23,7 @@
     "db:refresh-player-avatars": "tsx scripts/refresh-player-avatars.ts",
     "dev": "nuxt dev --host 127.0.0.1",
     "generate": "nuxt generate",
-    "preview": "nuxt preview",
+    "preview": "tsx scripts/preview-static.ts",
     "postinstall": "nuxt prepare",
     "test": "npm run test:server && npm run test:crawler",
     "test:crawler": ".venv/bin/python3 -m unittest discover -s scripts/crawler/tests -p 'test_*.py'",
@@ -33,8 +37,8 @@
     "@vercel/speed-insights": "2.0.0",
     "better-sqlite3": "12.11.1",
     "drizzle-orm": "0.45.2",
-    "nuxt": "4.5.2",
-    "vue": "3.5.41",
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47",
     "vue-router": "5.2.0"
   },
   "devDependencies": {
