@@ -3,7 +3,7 @@
     <div class="border-b border-edge px-3.5 py-2.5 lg:px-5 lg:py-4">
       <h3 class="text-base font-bold text-ink-main lg:text-lg">参赛阵容</h3>
       <p class="text-xs text-ink-muted lg:text-sm">
-        {{ status === 'cancelled' ? '赛事取消，无参赛阵容。' : `共 ${rosters.length} 支队伍` }}
+        {{ status === 'cancelled' ? '赛事取消，无参赛阵容。' : `共 ${rosters.length} 支队伍 · 点击队名或选手进入个人档案` }}
       </p>
     </div>
 
@@ -29,8 +29,13 @@
             >
             <span v-else class="text-xs font-bold text-gold">{{ initials(team.teamName) }}</span>
           </div>
-          <h4 class="min-w-0 break-words text-sm font-bold leading-5 text-ink-main lg:text-base">{{ team.teamName }}</h4>
-          <span v-if="team.region" class="chip text-[10px]">{{ team.region }}</span>
+          <NuxtLink
+            :to="`/teams/${team.teamId}`"
+            class="min-w-0 break-words text-sm font-bold leading-5 text-ink-main transition-colors hover:text-gold lg:text-base"
+          >
+            {{ team.teamName }}
+          </NuxtLink>
+          <span v-if="team.region" class="chip text-[10px]" :class="team.region === '中国' ? 'chip-red' : ''">{{ team.region }}</span>
           <span v-if="team.inviteType" class="chip text-[10px]">{{ team.inviteType }}</span>
           <a
             v-if="team.teamLiquipediaUrl"
@@ -48,23 +53,28 @@
           <li
             v-for="player in team.players"
             :key="player.playerId + player.role"
-            class="relative flex min-h-[84px] items-center gap-2 rounded-lg border border-edge bg-bg-subtle px-2.5 py-2.5 lg:min-h-[92px] lg:gap-2.5 lg:px-3 lg:py-3"
+            class="relative flex min-h-[84px] items-center gap-2 rounded-lg border border-edge bg-bg-subtle px-2.5 py-2.5 transition-colors hover:border-gold/50 lg:min-h-[92px] lg:gap-2.5 lg:px-3 lg:py-3"
           >
             <div class="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-gold/20 bg-bg-card lg:h-10 lg:w-10">
               <img
                 v-if="player.avatar"
-                v-media-zoom="{ src: player.avatar, alt: player.handle, caption: player.handle, subcaption: [player.role || '选手', player.country].filter(Boolean).join(' · '), kind: 'avatar' }"
+                v-media-zoom="{ src: player.avatar, alt: player.handle, caption: player.handle, subcaption: [player.role || '选手', player.countryZh || player.country].filter(Boolean).join(' · '), kind: 'avatar' }"
                 :src="player.avatar"
                 :alt="player.handle"
-                class="h-full w-full object-cover"
+                class="h-full w-full object-cover object-top"
                 loading="lazy"
               >
               <span v-else class="text-xs font-bold text-gold">{{ initials(player.handle) }}</span>
             </div>
             <div class="min-w-0 flex-1 py-0.5">
-              <p class="min-w-0 break-words pr-5 text-sm font-medium leading-5 text-ink-main lg:text-base">{{ player.handle }}</p>
+              <NuxtLink
+                :to="`/players/${player.playerId}`"
+                class="block min-w-0 break-words pr-5 text-sm font-medium leading-5 text-ink-main transition-colors hover:text-gold lg:text-base"
+              >
+                {{ player.handle }}
+              </NuxtLink>
               <p class="mt-0.5 text-xs leading-4.5 text-ink-muted lg:text-sm lg:leading-5">
-                {{ [player.role || '选手', player.country].filter(Boolean).join(' · ') }}
+                {{ [player.role || '选手', player.countryZh || player.country].filter(Boolean).join(' · ') }}
               </p>
             </div>
             <a
@@ -85,12 +95,8 @@
 </template>
 
 <script setup lang="ts">
+import { initials } from '~/composables/tiData'
 import type { TeamRoster, TournamentStatus } from '~/types/ti'
 
 defineProps<{ rosters: TeamRoster[]; status: TournamentStatus; activeTeamId?: string }>()
-
-function initials(value: string) {
-  const cleaned = value.replace(/[^a-z0-9]/gi, '')
-  return cleaned.slice(0, 2).toUpperCase() || 'Ti'
-}
 </script>

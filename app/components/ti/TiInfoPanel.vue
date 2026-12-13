@@ -4,14 +4,21 @@
       <!-- 冠军 -->
       <div class="border-b border-edge bg-gold/5 px-3.5 py-3 lg:p-5">
         <p class="text-xs uppercase tracking-wide text-gold lg:text-sm">冠军 · Champion</p>
-        <button
-          v-if="t.championTeamId"
-          type="button"
-          class="mt-1 inline-flex min-h-11 items-center text-left text-[1.05rem] font-black leading-tight text-ink-main transition-colors hover:text-gold lg:text-xl"
-          @click="emit('focus-team', t.championTeamId)"
-        >
-          {{ t.champion }}
-        </button>
+        <div v-if="t.championTeamId" class="mt-1 flex items-center justify-between gap-2">
+          <NuxtLink
+            :to="`/teams/${t.championTeamId}`"
+            class="min-w-0 truncate text-[1.05rem] font-black leading-tight text-ink-main transition-colors hover:text-gold lg:text-xl"
+          >
+            {{ t.champion }}
+          </NuxtLink>
+          <button
+            type="button"
+            class="shrink-0 rounded border border-edge px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-gold/60 hover:text-gold"
+            @click="emit('focus-team', t.championTeamId)"
+          >
+            看阵容
+          </button>
+        </div>
         <p v-else class="mt-1 text-[1.05rem] font-black leading-tight text-ink-main lg:text-xl">{{ t.champion }}</p>
         <a v-if="sourceFor('champion_team_id')" :href="sourceFor('champion_team_id')?.sourceUrl" target="_blank" rel="noreferrer" class="mt-1 block text-[11px] text-ink-muted hover:text-gold">
           来源 {{ sourceLabel(sourceFor('champion_team_id')!.sourceKind) }}<template v-if="sourceFor('champion_team_id')?.sourceRevision"> · rev {{ sourceFor('champion_team_id')?.sourceRevision }}</template>
@@ -20,7 +27,22 @@
       <!-- 亚军 -->
       <div class="border-b border-edge px-3.5 py-3 lg:p-5">
         <p class="text-xs uppercase tracking-wide text-ink-muted lg:text-sm">亚军 · Runner-up</p>
-        <p class="mt-1 text-base font-bold text-ink-muted lg:text-lg">{{ t.runnerUp }}</p>
+        <div v-if="t.runnerUpTeamId" class="mt-1 flex items-center justify-between gap-2">
+          <NuxtLink
+            :to="`/teams/${t.runnerUpTeamId}`"
+            class="min-w-0 truncate text-base font-bold text-ink-main transition-colors hover:text-gold lg:text-lg"
+          >
+            {{ t.runnerUp }}
+          </NuxtLink>
+          <button
+            type="button"
+            class="shrink-0 rounded border border-edge px-2 py-0.5 text-[11px] text-ink-muted transition-colors hover:border-gold/60 hover:text-gold"
+            @click="emit('focus-team', t.runnerUpTeamId)"
+          >
+            看阵容
+          </button>
+        </div>
+        <p v-else class="mt-1 text-base font-bold text-ink-muted lg:text-lg">{{ t.runnerUp }}</p>
         <a v-if="sourceFor('runner_up_team_id')" :href="sourceFor('runner_up_team_id')?.sourceUrl" target="_blank" rel="noreferrer" class="mt-1 block text-[11px] text-ink-muted hover:text-gold">
           来源 {{ sourceLabel(sourceFor('runner_up_team_id')!.sourceKind) }}<template v-if="sourceFor('runner_up_team_id')?.sourceRevision"> · rev {{ sourceFor('runner_up_team_id')?.sourceRevision }}</template>
         </a>
@@ -29,7 +51,7 @@
       <dl class="divide-y divide-edge">
         <div v-for="r in rows" :key="r.label" class="relative grid grid-cols-[4.25rem_1fr] items-start gap-2 px-3.5 py-2.5 lg:px-5 lg:py-4">
           <dt class="text-sm text-ink-muted lg:text-base">{{ r.label }}</dt>
-          <dd class="min-w-0 break-words pr-5 text-sm font-medium text-ink-main text-right lg:text-base">
+          <dd class="min-w-0 break-words pr-5 text-right text-sm font-medium text-ink-main lg:text-base">
             <a
               v-if="r.href"
               :href="r.href"
@@ -40,7 +62,7 @@
             >
               <Icon name="external" :size="12" />
             </a>
-            <span>{{ r.value }}</span>
+            <span :class="r.mono ? 'font-mono' : ''">{{ r.value }}</span>
             <span v-if="r.source" class="mt-1 block text-[11px] font-normal text-ink-muted">
               来源 {{ sourceLabel(r.source.sourceKind) }}<template v-if="r.source.sourceRevision"> · rev {{ r.source.sourceRevision }}</template>
             </span>
@@ -52,9 +74,8 @@
 </template>
 
 <script setup lang="ts">
-import { formatUsd, formatDateRange } from '~/composables/tiData'
-import type { Tournament } from '~/types/ti'
-import type { FieldProvenance } from '~/types/ti'
+import { formatDateRange, formatUsd } from '~/composables/tiData'
+import type { FieldProvenance, Tournament } from '~/types/ti'
 
 const props = defineProps<{ t: Tournament }>()
 const emit = defineEmits<{ 'focus-team': [teamId: string] }>()
@@ -71,7 +92,7 @@ function sourceLabel(kind: FieldProvenance['sourceKind']) {
 }
 
 const rows = computed(() => [
-  { label: '奖金池', value: formatUsd(props.t.prizePoolUsd, props.t.status), source: sourceFor('prize_pool_usd'), href: sourceFor('prize_pool_usd')?.sourceUrl || '' },
+  { label: '奖金池', value: formatUsd(props.t.prizePoolUsd, props.t.status), mono: true, source: sourceFor('prize_pool_usd'), href: sourceFor('prize_pool_usd')?.sourceUrl || '' },
   { label: '举办地', value: `${props.t.city}，${props.t.country}`, source: sourceFor('city') || sourceFor('country'), href: (sourceFor('city') || sourceFor('country'))?.sourceUrl || '' },
   { label: '场馆', value: props.t.venue, source: sourceFor('venue'), href: sourceFor('venue')?.sourceUrl || '' },
   { label: '时间', value: formatDateRange(props.t.startDate, props.t.endDate, props.t.status), source: sourceFor('start_date'), href: sourceFor('start_date')?.sourceUrl || '' },

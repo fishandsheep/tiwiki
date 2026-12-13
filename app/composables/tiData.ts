@@ -1,5 +1,12 @@
 import type { Tournament } from '~/types/ti'
-import { formatPrizePool } from '~~/shared/ti-values'
+import { formatPrizePool, formatShortUsd } from '~~/shared/ti-values'
+
+export { formatShortUsd }
+
+export function initials(value: string): string {
+  const cleaned = value.replace(/[^a-z0-9\u4e00-\u9fa5]/gi, '')
+  return cleaned.slice(0, 2).toUpperCase() || 'Ti'
+}
 
 export function placementLabel(rank: number): string {
   switch (rank) {

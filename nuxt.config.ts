@@ -1,3 +1,28 @@
+import Database from 'better-sqlite3'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+function listPrerenderEntityRoutes() {
+  const dbPath = resolve(process.env.TIWIKI_DB_PATH || resolve(process.cwd(), 'data/ti.db'))
+  if (!existsSync(dbPath)) return []
+  const sqlite = new Database(dbPath, { readonly: true })
+  try {
+    const teamIds = (sqlite.prepare(`
+      SELECT DISTINCT team_id FROM (
+        SELECT team_id FROM participants
+        UNION
+        SELECT team_id FROM placements
+      )
+    `).all() as Array<{ team_id: string }>).map((row) => `/teams/${row.team_id}`)
+    const playerIds = (sqlite.prepare(`
+      SELECT DISTINCT player_id FROM rosters
+    `).all() as Array<{ player_id: string }>).map((row) => `/players/${row.player_id}`)
+    return [...teamIds, ...playerIds]
+  } finally {
+    sqlite.close()
+  }
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -21,6 +46,11 @@ export default defineNuxtConfig({
       if (process.env.NODE_ENV !== 'production') return
       const adminIndex = pages.findIndex((page) => page.path === '/admin')
       if (adminIndex !== -1) pages.splice(adminIndex, 1)
+    },
+    'prerender:routes'(ctx) {
+      for (const route of listPrerenderEntityRoutes()) {
+        ctx.routes.add(route)
+      }
     },
   },
 
@@ -48,11 +78,11 @@ export default defineNuxtConfig({
     },
   },
 
-  // SSG: crawl all internal links so every /ti/:id detail page is prerendered.
+  // SSG: crawl all internal links so every /ti/:id, /teams/:id, and /players/:id detail page is prerendered.
   nitro: {
     prerender: {
       crawlLinks: true,
-      routes: ['/', '/ti', '/china', '/rankings', '/search', '/about', '/sitemap.xml', '/search-index.json'],
+      routes: ['/', '/ti', '/china', '/rankings', '/teams', '/players', '/search', '/about', '/sitemap.xml', '/search-index.json'],
       ignore: ['/admin'],
     },
   },

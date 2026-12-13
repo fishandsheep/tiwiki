@@ -53,6 +53,9 @@ export interface Team {
 export interface Placement {
   tournamentId: string
   rank: number
+  tiedCount: number
+  rankLabel: string
+  placementLabel: string
   teamId: string
   teamName: string
   prizeUsd: number
@@ -78,7 +81,9 @@ export interface RosterEntry {
   playerId: string
   handle: string
   role: string
+  isCoach: boolean
   country: string
+  countryZh: string
   avatar: string
   liquipediaUrl?: string
 }
@@ -102,7 +107,10 @@ export interface TournamentDetail extends Tournament {
 export interface ChinaTeamResult {
   teamId: string
   teamName: string
+  teamLogo?: string
   rank: number
+  tiedCount: number
+  rankLabel: string
   placement: string
   prizeUsd: number
   teamLiquipediaUrl?: string
@@ -118,50 +126,129 @@ export interface ChinaPerformance {
   teams: ChinaTeamResult[]
 }
 
+export interface ChinaChronicleEdition {
+  tournamentId: string
+  routeId: string
+  tiNo: number
+  year: number
+  city: string
+  prizePoolUsd: number | null
+  bestTeamId: string
+  bestTeamName: string
+  bestTeamLogo: string
+  bestRank: number
+  bestPlacement: string
+  summary: string
+  chinaTeamCount: number
+  chinaTotalPrizeUsd: number
+  teams: ChinaTeamResult[]
+  championRoster?: RosterEntry[]
+}
+
+export interface ChinaChronicle {
+  totalTitles: number
+  totalRunnerUps: number
+  totalTop4Finishes: number
+  totalTeamEntries: number
+  totalChinaPrizeUsd: number
+  champions: ChinaChronicleEdition[]
+  editions: ChinaChronicleEdition[]
+}
+
 export interface TournamentSummary extends Tournament {
   bestChinaRank: number | null
+  bestChinaPlacement: string
   participantTeamNames: string[]
 }
 
 export interface ChampionRow {
   tiNo: number
   year: number
+  teamId: string
   teamName: string
+  teamLogo: string
+  runnerUpTeamId: string
+  runnerUpName: string
+  prizePoolUsd: number | null
   isChinaTeam: boolean
   routeId: string
+}
+
+export interface PlayerChampionshipRecord {
+  tiNo: number
+  year: number
+  routeId: string
+  teamId: string
+  teamName: string
+  role: string
+  isCoach: boolean
 }
 
 export interface PlayerChampionRow {
   playerId: string
   handle: string
   country: string
+  countryZh: string
   region: string
   avatar: string
   liquipediaUrl?: string
   championshipCount: number
+  playerChampionshipCount: number
+  coachChampionshipCount: number
   championshipTiNos: number[]
   championshipYears: number[]
-  championships: Array<{
-    tiNo: number
-    year: number
-    routeId: string
-  }>
+  championships: PlayerChampionshipRecord[]
 }
 
 export interface PrizePoolRow {
   tiNo: number
   year: number
   prizePoolUsd: number
+  championName: string
+  isChinaChampion: boolean
   routeId: string
 }
 
 export interface ChinaAggregateRow {
   tiNo: number
   year: number
+  bestTeamId: string
   bestTeamName: string
   bestRank: number
   bestPlacement: string
   routeId: string
+}
+
+export interface TeamRankingRow {
+  teamId: string
+  teamName: string
+  teamLogo: string
+  region: string
+  isChinaTeam: boolean
+  appearances: number
+  championshipCount: number
+  runnerUpCount: number
+  top4Count: number
+  bestRank: number
+  bestPlacement: string
+  totalPrizeUsd: number
+  championTiNos: number[]
+}
+
+export interface PlayerAppearanceRow {
+  playerId: string
+  handle: string
+  country: string
+  countryZh: string
+  avatar: string
+  appearances: number
+  championshipCount: number
+  playerChampionshipCount: number
+  coachChampionshipCount: number
+  bestRank: number
+  bestPlacement: string
+  tiNos: number[]
+  latestTeamName: string
 }
 
 export interface RankingsData {
@@ -169,6 +256,9 @@ export interface RankingsData {
   playerChampions: PlayerChampionRow[]
   prizePools: PrizePoolRow[]
   chinaTeams: ChinaAggregateRow[]
+  teamChampions: TeamRankingRow[]
+  teamEarnings: TeamRankingRow[]
+  playerAppearances: PlayerAppearanceRow[]
 }
 
 export interface StatsData {
@@ -177,6 +267,128 @@ export interface StatsData {
   chinaChampionsCount: number
   maxPrizePool: number
   maxPrizeTiNo: number
+  totalTeamsCount: number
+  totalPlayersCount: number
+}
+
+export interface TeamSummary {
+  id: string
+  name: string
+  nameZh: string
+  region: string
+  country: string
+  isChinaTeam: boolean
+  logo: string
+  descriptionZh: string
+  liquipediaUrl: string
+  aliases: string[]
+  appearances: number
+  championshipCount: number
+  runnerUpCount: number
+  top4Count: number
+  bestRank: number | null
+  bestPlacement: string
+  totalPrizeUsd: number
+  latestTiNo: number | null
+  tiNos: number[]
+}
+
+export interface TeamTournamentRecord {
+  tournamentId: string
+  routeId: string
+  tiNo: number
+  year: number
+  city: string
+  displayName: string
+  inviteType: string
+  rank: number
+  tiedCount: number
+  rankLabel: string
+  placementLabel: string
+  prizeUsd: number
+  players: RosterEntry[]
+}
+
+export interface TeamNotablePlayer {
+  playerId: string
+  handle: string
+  avatar: string
+  countryZh: string
+  appearances: number
+  titlesWithTeam: number
+  roles: string[]
+  tiNos: number[]
+}
+
+export interface RelatedEntityLink {
+  id: string
+  label: string
+  logo?: string
+  note: string
+}
+
+export interface TeamDetail extends TeamSummary {
+  history: TeamTournamentRecord[]
+  notablePlayers: TeamNotablePlayer[]
+  relatedTeams: RelatedEntityLink[]
+}
+
+export interface PlayerSummary {
+  id: string
+  handle: string
+  realName: string
+  country: string
+  countryZh: string
+  region: string
+  avatar: string
+  liquipediaUrl: string
+  aliases: string[]
+  isChinaPlayer: boolean
+  appearances: number
+  championshipCount: number
+  playerChampionshipCount: number
+  coachChampionshipCount: number
+  bestRank: number | null
+  bestPlacement: string
+  totalTeamPrizeUsd: number
+  roles: string[]
+  latestTeamId: string
+  latestTeamName: string
+  latestTiNo: number | null
+  tiNos: number[]
+}
+
+export interface PlayerTournamentRecord {
+  tournamentId: string
+  routeId: string
+  tiNo: number
+  year: number
+  teamId: string
+  teamName: string
+  teamLogo: string
+  isChinaTeam: boolean
+  role: string
+  isCoach: boolean
+  rank: number
+  tiedCount: number
+  rankLabel: string
+  placementLabel: string
+  prizeUsd: number
+}
+
+export interface PlayerTeammateRow {
+  playerId: string
+  handle: string
+  avatar: string
+  countryZh: string
+  sharedCount: number
+  sharedTiNos: number[]
+}
+
+export interface PlayerDetail extends PlayerSummary {
+  history: PlayerTournamentRecord[]
+  teammates: PlayerTeammateRow[]
+  relatedPlayers: RelatedEntityLink[]
 }
 
 export interface SearchEntry {
@@ -186,4 +398,7 @@ export interface SearchEntry {
   description: string
   href: string
   keywords: string
+  badge?: string
+  isChina?: boolean
+  priority?: number
 }

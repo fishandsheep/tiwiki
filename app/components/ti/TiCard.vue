@@ -8,7 +8,9 @@
       <span class="text-lg font-black text-gold lg:text-xl" :class="{ 'line-through decoration-2': tournament.status === 'cancelled' }">
         {{ tournament.status === 'cancelled' ? tournament.year : formatTiLabel(tournament.tiNo) }}
       </span>
-      <span class="text-xs text-ink-muted lg:text-sm" :class="{ 'line-through': tournament.status === 'cancelled' }">{{ tournament.year }}</span>
+      <span class="text-xs text-ink-muted lg:text-sm" :class="{ 'line-through': tournament.status === 'cancelled' }">
+        {{ tournament.year }}<template v-if="tournament.city"> · {{ tournament.city }}</template>
+      </span>
     </div>
 
     <p class="mt-0.5 truncate text-sm text-ink-muted lg:text-base" :class="{ 'line-through': tournament.status === 'cancelled' }">{{ tournament.nameZh }}</p>
@@ -35,22 +37,27 @@
       <span class="chip chip-gold">最终排名待定</span>
     </div>
     <div v-else-if="chinaTag" class="mt-3">
-      <span class="chip chip-red">{{ chinaTag }}</span>
+      <span class="chip" :class="bestChinaRank === 1 ? 'chip-gold' : 'chip-red'">{{ chinaTag }}</span>
     </div>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
-import { formatUsd, formatTiLabel, placementLabel } from '~/composables/tiData'
+import { formatTiLabel, formatUsd, placementLabel } from '~/composables/tiData'
 import type { Tournament } from '~/types/ti'
 
-const props = defineProps<{ tournament: Tournament; bestChinaRank?: number | null }>()
+const props = defineProps<{
+  tournament: Tournament
+  bestChinaRank?: number | null
+  bestChinaPlacement?: string
+}>()
 
 const chinaTag = computed(() => {
   if (props.tournament.status !== 'completed') return ''
   const r = props.bestChinaRank
   if (r == null) return ''
-  if (r === 1) return `🇨🇳 ${placementLabel(r)}`
-  return `🇨🇳 中国最佳：${placementLabel(r)}`
+  const label = props.bestChinaPlacement || placementLabel(r)
+  if (r === 1) return `🇨🇳 ${label}`
+  return `🇨🇳 中国最佳：${label}`
 })
 </script>

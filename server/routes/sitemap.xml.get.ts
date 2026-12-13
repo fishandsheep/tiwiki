@@ -1,4 +1,4 @@
-import { listTournaments } from '../services/ti'
+import { listPlayers, listTeams, listTournaments } from '../services/ti'
 
 function escapeXml(value: string) {
   return value.replace(/[<>&'"]/g, (character) => ({
@@ -13,13 +13,25 @@ function escapeXml(value: string) {
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
   const origin = String(config.public.siteUrl).replace(/\/$/, '')
-  const tournaments = await listTournaments()
-  const staticPaths = ['/', '/ti', '/china', '/rankings', '/search', '/about']
+  const [tournaments, teams, players] = await Promise.all([
+    listTournaments(),
+    listTeams(),
+    listPlayers(),
+  ])
+  const staticPaths = ['/', '/ti', '/china', '/rankings', '/teams', '/players', '/search', '/about']
   const urls = [
     ...staticPaths.map((path) => ({ path, lastmod: '' })),
     ...tournaments.map((tournament) => ({
       path: `/ti/${tournament.routeId}`,
       lastmod: tournament.fetchedAt,
+    })),
+    ...teams.map((team) => ({
+      path: `/teams/${team.id}`,
+      lastmod: '',
+    })),
+    ...players.map((player) => ({
+      path: `/players/${player.id}`,
+      lastmod: '',
     })),
   ]
   setResponseHeader(event, 'content-type', 'application/xml; charset=utf-8')

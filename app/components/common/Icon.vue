@@ -41,6 +41,15 @@ const PATHS: Record<string, string> = {
   // search
   search:
     '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  // shield (teams)
+  shield:
+    '<path d="M12 3 5 6v6c0 5 3.5 8 7 9 3.5-1 7-4 7-9V6l-7-3Z"/>',
+  // users (players)
+  users:
+    '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  // close
+  close:
+    '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
 }
 
 const props = withDefaults(
